@@ -443,10 +443,11 @@
         ll = "ls -la";
         upd = "nh os switch";
         rbu = "nh os switch && reboot";
-        conf = "cd ~/nixos-config && nix run --inputs-from . plasma-manager > plasma.nix && sed -i '/x5bTilingx5d/d' plasma.nix && nh os switch . -H Nix";
+        conf = "cd ~/nixos-config && nix run --inputs-from . plasma-manager > plasma.nix && sed -i '/x5bTilingx5d/d' plasma.nix && nh os switch";
         grbg = "nh clean all --keep-since 7d";
         cam = "gio mount gphoto2://Canon_Inc._Canon_Digital_Camera/ && dolphin /run/user/1000/gvfs/ &";
         uncam = "gio mount -u gphoto2://Canon_Inc._Canon_Digital_Camera/";
+        push = "cd ~/nixos-config && git add . && git commit -m 'update' && git push";
       };
       ohMyZsh = {
         enable = true;
