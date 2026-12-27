@@ -1,0 +1,110 @@
+{
+  services.zapret = {
+    enable = true;
+    configureFirewall = true;
+    httpSupport = true;
+    udpSupport = true;
+    udpPorts = [ "443" "19294:19344" "50000:50100" ];
+    params = [
+      # Сначала отключаем QUIC/UDP 443 для доменов из whitelist, чтобы браузер и Warp шли по TCP
+      "--filter-udp=443"
+      "--dpi-desync=fake"
+      "--dpi-desync-repeats=6"
+      "--dpi-desync-fake-quic=/etc/nixos/zapret-bin/quic_initial_www_google_com.bin"
+      "--new"
+      # Основная стратегия для TCP (HTTP/HTTPS)
+      "--filter-tcp=80,443"
+      "--dpi-desync=fake,multisplit"
+      "--dpi-desync-split-pos=1,midsld"
+      "--dpi-desync-repeats=6"
+      "--dpi-desync-fooling=ts,badseq"
+      "--dpi-desync-fake-tls=/etc/nixos/zapret-bin/tls_clienthello_www_google_com.bin"
+      "--new"
+      # Отдельное правило для голосовых каналов Discord (STUN/UDP)
+      "--filter-udp=19294-19344,50000-50100"
+      "--dpi-desync=fake"
+      "--dpi-desync-any-protocol=1"
+      "--dpi-desync-cutoff=n3"
+      "--dpi-desync-fake-tls=/etc/nixos/zapret-bin/stun.bin"
+    ];
+    whitelist = [
+      # Warp Terminal и авторизация
+      "warp.dev"
+      "app.warp.dev"
+      "dataplane.warp.dev"
+      "google.com"
+      "gstatic.com"
+      "googleapis.com"
+      "firebaseapp.com"
+      "firebaseio.com"
+      # YouTube и Google
+      "youtube.com"
+      "googlevideo.com"
+      "ytimg.com"
+      "youtu.be"
+      "ggpht.com"
+      "dns.google"
+      # Cloudflare и WARP API (без https://)
+      "cloudflare.com"
+      "cloudflareclient.com"
+      "cloudflare-dns.com"
+      "cloudflare-ech.com"
+      "encryptedsni.com"
+      "cloudflareaccess.com"
+      "cloudflareapps.com"
+      "cloudflarebolt.com"
+      "cloudflareinsights.com"
+      "cloudflareok.com"
+      "cloudflarepartners.com"
+      "cloudflareportal.com"
+      "cloudflarepreview.com"
+      "cloudflareresolve.com"
+      "cloudflaressl.com"
+      "cloudflarestatus.com"
+      "cloudflarestorage.com"
+      "cloudflarestream.com"
+      "cloudflaretest.com"
+      "cloudfront.net"
+      # Discord
+      "dis.gd"
+      "discord.app"
+      "discord.co"
+      "discord.com"
+      "discord.design"
+      "discord.dev"
+      "discord.gift"
+      "discord.gifts"
+      "discord.gg"
+      "discord.media"
+      "discord.new"
+      "discord.store"
+      "discord.status"
+      "discord-activities.com"
+      "discordactivities.com"
+      "discordapp.com"
+      "discordapp.net"
+      "discordcdn.com"
+      "discordmerch.com"
+      "discordpartygames.com"
+      "discordsays.com"
+      "discordsez.com"
+      "discordstatus.com"
+      # Прочее (очищено от https://)
+      "dns.quad9.net"
+      "dns.nextdns.io"
+      "opendns.com"
+      "doh.cleanbrowsing.org"
+      "controld.com"
+      "wikimedia-dns.org"
+      "zendesk.com"
+      "frankerfacez.com"
+      "ffzap.com"
+      "betterttv.net"
+      "7tv.app"
+      "7tv.io"
+      "localizeapi.com"
+      "klipy.com"
+      "live-video.net"
+    ];
+  };
+}
